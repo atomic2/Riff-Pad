@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Riff Pad — Daily Scale & Chords</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================
+       THEME TOKENS (SHARED WITH STUDIO TUNER)
+       ========================================== */
+    :root,
+    html[data-theme="night"] {
+      color-scheme: dark;
+      --bg-base: #09090b;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #18181b 0%, #09090b 65%);
+      --card-bg: linear-gradient(145deg, #18181b 0%, #101013 100%);
+      --card-border: #2c2c32;
+      --card-shadow: 0 18px 36px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --recess-bg: #0c0c0e;
+      --recess-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      --btn-3d-bg: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+      --btn-3d-border: #3a3a40;
+      --btn-3d-shadow: 0 4px 0 #0a0a0c, 0 6px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --btn-3d-active-shadow: 0 1px 0 #0a0a0c, 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(0, 0, 0, 0.4);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-border: rgba(16, 185, 129, 0.5);
+      --divider: rgba(113, 113, 122, 0.22);
+    }
+
+    html[data-theme="day"] {
+      color-scheme: light;
+      --bg-base: #e2e8f0;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #f8fafc 0%, #dbe2ea 70%);
+      --card-bg: linear-gradient(145deg, #ffffff 0%, #eef2f6 100%);
+      --card-border: #cbd5e1;
+      --card-shadow: 0 14px 28px rgba(15, 23, 42, 0.14), 0 3px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --recess-bg: #e2e8f0;
+      --recess-shadow: inset 0 3px 6px rgba(15, 23, 42, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+      --btn-3d-bg: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      --btn-3d-border: #cbd5e1;
+      --btn-3d-shadow: 0 4px 0 #94a3b8, 0 6px 10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --btn-3d-active-shadow: 0 1px 0 #94a3b8, 0 2px 3px rgba(15, 23, 42, 0.1), inset 0 1px 2px rgba(15, 23, 42, 0.15);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.14);
+      --accent-border: rgba(5, 150, 105, 0.45);
+      --divider: rgba(100, 116, 139, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Hide scrollbars cleanly */
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    html, body, .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-theme-primary { color: var(--text-primary); }
+    .text-theme-secondary { color: var(--text-secondary); }
+    .text-theme-muted { color: var(--text-muted); }
+    .text-accent { color: var(--accent); }
+
+    /* 3D Hardware Card Surface */
+    .card-3d {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Recessed display well */
+    .recess-3d {
+      background: var(--recess-bg);
+      box-shadow: var(--recess-shadow);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Tactile raised 3D button */
+    .btn-3d {
+      background: var(--btn-3d-bg);
+      border: 1px solid var(--btn-3d-border);
+      box-shadow: var(--btn-3d-shadow);
+      color: var(--text-primary);
+      transform: translateY(0);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-3d:active, .btn-3d.is-playing {
+      transform: translateY(3px);
+      box-shadow: var(--btn-3d-active-shadow);
+    }
+
+    /* 3D Emerald Primary / Active Button */
+    .btn-3d-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #059669 100%);
+      border: 1px solid #6ee7b7;
+      box-shadow: 0 4px 0 #047857, 0 8px 16px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #022c22;
+      transform: translateY(0);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .btn-3d-emerald:hover {
+      filter: brightness(1.04);
+    }
+    .btn-3d-emerald:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #047857, 0 3px 8px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Select dropdown */
+    .select-3d {
+      background: var(--recess-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--recess-shadow);
+    }
+
+    /* Active chord step highlight in jam progression */
+    .prog-step {
+      background: var(--recess-bg);
+      border: 1px solid var(--card-border);
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+    .prog-step.active-step {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+      transform: translateY(-2px);
+    }
+
+    /* Subtle pulse for active key/playing indicator */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1.1); }
+      50% { opacity: 0.45; transform: scale(0.95); }
+    }
+    .led-active {
+      background-color: #10b981 !important;
+      box-shadow: 0 0 10px #10b981;
+      animation: ledPulse 0.8s ease-in-out infinite;
+    }
+
+    /* Range slider styling for BPM */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--recess-bg);
+      box-shadow: var(--recess-shadow);
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      border: 2px solid #ecfdf5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start min-h-dvh p-3 sm:p-5">
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-md flex flex-col gap-3.5 sm:gap-4 pb-8">
+
+    <!-- 1. Header: Title, Theme Toggle & Randomize Button -->
+    <header class="flex items-center justify-between px-1 gap-2">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-theme-primary flex items-center gap-2">
+          <span id="status-led" class="w-2.5 h-2.5 rounded-full bg-zinc-500 transition-colors duration-200"></span>
+          RIFF PAD
+        </h1>
+        <p class="text-[11px] uppercase tracking-widest text-theme-muted font-semibold">Daily Scale & Chords</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Night / Day Mode Toggle -->
+        <button id="theme-toggle-btn" type="button" aria-label="Toggle Night or Day mode" class="btn-3d w-10 h-10 rounded-xl flex items-center justify-center text-base" title="Switch Day / Night mode">
+          <span id="theme-icon">☀️</span>
+        </button>
+
+        <!-- Tactile Randomize Button -->
+        <button id="random-btn" type="button" class="btn-3d-emerald h-10 px-3.5 rounded-xl font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5">
+          <span>🎲</span>
+          <span>Random</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Key Grid & Scale/Mode Selector -->
+    <section class="card-3d rounded-3xl p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between px-0.5">
+        <span class="text-xs uppercase tracking-widest text-theme-secondary font-bold">Root Key</span>
+        <span id="current-key-badge" class="font-mono-num text-xs font-extrabold text-accent">A Minor</span>
+      </div>
+
+      <!-- 12 Keys Grid (6x2) -->
+      <div id="key-grid" class="grid grid-cols-6 gap-1.5 sm:gap-2 pb-0.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Scale / Mode Dropdown -->
+      <div class="flex flex-col gap-1.5 pt-1">
+        <label for="scale-select" class="text-[10px] uppercase tracking-widest text-theme-muted font-bold px-0.5">Scale / Mode</label>
+        <select id="scale-select" class="select-3d w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition">
+          <option value="major">Major (Ionian)</option>
+          <option value="minor" selected>Natural Minor (Aeolian)</option>
+          <option value="dorian">Dorian</option>
+          <option value="phrygian">Phrygian</option>
+          <option value="lydian">Lydian</option>
+          <option value="mixolydian">Mixolydian</option>
+          <option value="locrian">Locrian</option>
+          <option value="minorPent">Minor Pentatonic</option>
+          <option value="majorPent">Major Pentatonic</option>
+          <option value="blues">Blues</option>
+          <option value="harmonicMinor">Harmonic Minor</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 3. Scale Notes Readout Well (Tap any note to hear plucked tone) -->
+    <section class="card-3d rounded-3xl p-4 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-xs uppercase tracking-widest text-theme-secondary font-bold">Scale Notes</h2>
+        <span class="text-[10px] uppercase tracking-wider text-theme-muted font-semibold">Tap note to hear</span>
+      </div>
+
+      <div id="notes-well" class="recess-3d rounded-2xl p-2.5 flex flex-wrap justify-center gap-1.5 sm:gap-2">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- 4. Matching Diatonic Chords Grid (Tap any chord to strum) -->
+    <section class="card-3d rounded-3xl p-4 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 id="chords-heading" class="text-xs uppercase tracking-widest text-theme-secondary font-bold">Diatonic Chords</h2>
+        <span class="text-[10px] uppercase tracking-wider text-theme-muted font-semibold">Tap to strum</span>
+      </div>
+
+      <div id="chords-grid" class="grid grid-cols-4 sm:grid-cols-4 gap-2 pb-0.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- 5. Quick Jam Progression Generator & Backing Loop -->
+    <section class="card-3d rounded-3xl p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 px-0.5">
+        <div>
+          <h2 class="text-xs uppercase tracking-widest text-theme-secondary font-bold">Quick Jam Progression</h2>
+          <p id="prog-vibe" class="text-[11px] font-semibold text-accent">Moody / Dark</p>
+        </div>
+        <button id="shuffle-prog-btn" type="button" class="btn-3d px-3 h-8 rounded-xl text-[11px] font-bold uppercase tracking-wider flex items-center gap-1">
+          <span>↻</span>
+          <span>Shuffle Prog</span>
+        </button>
+      </div>
+
+      <!-- 4-Chord Loop Display -->
+      <div id="prog-steps-container" class="grid grid-cols-4 gap-2">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- BPM Slider & Readout -->
+      <div class="recess-3d rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+        <span class="text-[10px] uppercase tracking-wider text-theme-muted font-bold shrink-0">Tempo</span>
+        <input id="bpm-slider" type="range" min="70" max="160" value="100" class="studio-slider flex-1" aria-label="Jam loop BPM" />
+        <span id="bpm-value" class="font-mono-num text-xs font-extrabold text-theme-primary w-14 text-right shrink-0">100 BPM</span>
+      </div>
+
+      <!-- Play / Stop Loop Button -->
+      <button id="play-loop-btn" type="button" class="btn-3d-emerald w-full py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide uppercase flex items-center justify-center gap-2">
+        <span id="play-icon">▶</span>
+        <span id="play-label">Play Loop</span>
+      </button>
+    </section>
+
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // CONSTANTS & MUSIC THEORY DATA
+      // ==========================================
+      const THEME_KEY = 'studio-tuner-theme';
+      const STATE_KEY = 'riff-pad-state';
+
+      const KEYS = [
+        { label: 'C',     short: 'C',  pc: 0 },
+        { label: 'C#/Db', short: 'C#', pc: 1 },
+        { label: 'D',     short: 'D',  pc: 2 },
+        { label: 'D#/Eb', short: 'Eb', pc: 3 },
+        { label: 'E',     short: 'E',  pc: 4 },
+        { label: 'F',     short: 'F',  pc: 5 },
+        { label: 'F#/Gb', short: 'F#', pc: 6 },
+        { label: 'G',     short: 'G',  pc: 7 },
+        { label: 'G#/Ab', short: 'Ab', pc: 8 },
+        { label: 'A',     short: 'A',  pc: 9 },
+        { label: 'A#/Bb', short: 'Bb', pc: 10 },
+        { label: 'B',     short: 'B',  pc: 11 }
+      ];
+
+      const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+      // Triad interval formulas relative to chord root
+      const CHORD_FORMULAS = {
+        maj:  { intervals: [0, 4, 7], suffix: '' },
+        min:  { intervals: [0, 3, 7], suffix: 'm' },
+        dim:  { intervals: [0, 3, 6], suffix: '°' },
+        aug:  { intervals: [0, 4, 8], suffix: '+' },
+        '7':  { intervals: [0, 4, 7, 10], suffix: '7' }
+      };
+
+      // Scale definitions with intervals, degrees, diatonic chords, and curated jam progressions
+      const SCALES = {
+        major: {
+          name: 'Major (Ionian)',
+          shortName: 'Major',
+          intervals: [0, 2, 4, 5, 7, 9, 11],
+          degrees: ['R', '2', '3', '4', '5', '6', '7'],
+          chords: [
+            { numeral: 'I',    deg: 0, quality: 'maj' },
+            { numeral: 'ii',   deg: 2, quality: 'min' },
+            { numeral: 'iii',  deg: 4, quality: 'min' },
+            { numeral: 'IV',   deg: 5, quality: 'maj' },
+            { numeral: 'V',    deg: 7, quality: 'maj' },
+            { numeral: 'vi',   deg: 9, quality: 'min' },
+            { numeral: 'vii°', deg: 11, quality: 'dim' }
+          ],
+          progressions: [
+            { vibe: 'Pop / Classic Anthem', steps: [0, 4, 5, 3] },
+            { vibe: 'Classic Rock Drive',   steps: [0, 3, 4, 3] },
+            { vibe: 'Feel-Good Open',       steps: [0, 5, 3, 4] },
+            { vibe: 'Alt / Uplifting',      steps: [3, 0, 4, 5] }
+          ]
+        },
+        minor: {
+          name: 'Natural Minor (Aeolian)',
+          shortName: 'Minor',
+          intervals: [0, 2, 3, 5, 7, 8, 10],
+          degrees: ['R', '2', '♭3', '4', '5', '♭6', '♭7'],
+          chords: [
+            { numeral: 'i',    deg: 0, quality: 'min' },
+            { numeral: 'ii°',  deg: 2, quality: 'dim' },
+            { numeral: 'III',  deg: 3, quality: 'maj' },
+            { numeral: 'iv',   deg: 5, quality: 'min' },
+            { numeral: 'v',    deg: 7, quality: 'min' },
+            { numeral: 'VI',   deg: 8, quality: 'maj' },
+            { numeral: 'VII',  deg: 10, quality: 'maj' }
+          ],
+          progressions: [
+            { vibe: 'Moody / Dark Rock',    steps: [0, 5, 6, 0] },
+            { vibe: 'Epic Gallop',          steps: [0, 5, 2, 6] },
+            { vibe: 'Minor Ballad',         steps: [0, 3, 6, 2] },
+            { vibe: 'Brooding Riff',        steps: [0, 6, 5, 4] }
+          ]
+        },
+        dorian: {
+          name: 'Dorian',
+          shortName: 'Dorian',
+          intervals: [0, 2, 3, 5, 7, 9, 10],
+          degrees: ['R', '2', '♭3', '4', '5', '6', '♭7'],
+          chords: [
+            { numeral: 'i',    deg: 0, quality: 'min' },
+            { numeral: 'ii',   deg: 2, quality: 'min' },
+            { numeral: 'III',  deg: 3, quality: 'maj' },
+            { numeral: 'IV',   deg: 5, quality: 'maj' },
+            { numeral: 'v',    deg: 7, quality: 'min' },
+            { numeral: 'vi°',  deg: 9, quality: 'dim' },
+            { numeral: 'VII',  deg: 10, quality: 'maj' }
+          ],
+          progressions: [
+            { vibe: 'Santana / Jam Groove', steps: [0, 3, 0, 3] },
+            { vibe: 'Funky Dorian Vamp',    steps: [0, 1, 0, 6] },
+            { vibe: 'Classic Soulful Rock', steps: [0, 6, 3, 0] }
+          ]
+        },
+        phrygian: {
+          name: 'Phrygian',
+          shortName: 'Phrygian',
+          intervals: [0, 1, 3, 5, 7, 8, 10],
+          degrees: ['R', '♭2', '♭3', '4', '5', '♭6', '♭7'],
+          chords: [
+            { numeral: 'i',    deg: 0, quality: 'min' },
+            { numeral: 'II',   deg: 1, quality: 'maj' },
+            { numeral: 'III',  deg: 3, quality: 'maj' },
+            { numeral: 'iv',   deg: 5, quality: 'min' },
+            { numeral: 'v°',   deg: 7, quality: 'dim' },
+            { numeral: 'VI',   deg: 8, quality: 'maj' },
+            { numeral: 'vii',  deg: 10, quality: 'min' }
+          ],
+          progressions: [
+            { vibe: 'Metal / Phrygian Riff', steps: [0, 1, 0, 6] },
+            { vibe: 'Spanish / Exotic',      steps: [0, 1, 2, 1] },
+            { vibe: 'Heavy Tension',         steps: [0, 5, 1, 0] }
+          ]
+        },
+        lydian: {
+          name: 'Lydian',
+          shortName: 'Lydian',
+          intervals: [0, 2, 4, 6, 7, 9, 11],
+          degrees: ['R', '2', '3', '♯4', '5', '6', '7'],
+          chords: [
+            { numeral: 'I',    deg: 0, quality: 'maj' },
+            { numeral: 'II',   deg: 2, quality: 'maj' },
+            { numeral: 'iii',  deg: 4, quality: 'min' },
+            { numeral: '#iv°', deg: 6, quality: 'dim' },
+            { numeral: 'V',    deg: 7, quality: 'maj' },
+            { numeral: 'vi',   deg: 9, quality: 'min' },
+            { numeral: 'vii',  deg: 11, quality: 'min' }
+          ],
+          progressions: [
+            { vibe: 'Dreamy / Cinematic',   steps: [0, 1, 0, 1] },
+            { vibe: 'Floating Wonder',      steps: [0, 4, 1, 0] },
+            { vibe: 'Prog / Bright Space',  steps: [0, 1, 6, 0] }
+          ]
+        },
+        mixolydian: {
+          name: 'Mixolydian',
+          shortName: 'Mixolydian',
+          intervals: [0, 2, 4, 5, 7, 9, 10],
+          degrees: ['R', '2', '3', '4', '5', '6', '♭7'],
+          chords: [
+            { numeral: 'I',    deg: 0, quality: 'maj' },
+            { numeral: 'ii',   deg: 2, quality: 'min' },
+            { numeral: 'iii°', deg: 4, quality: 'dim' },
+            { numeral: 'IV',   deg: 5, quality: 'maj' },
+            { numeral: 'v',    deg: 7, quality: 'min' },
+            { numeral: 'vi',   deg: 9, quality: 'min' },
+            { numeral: 'VII',  deg: 10, quality: 'maj' }
+          ],
+          progressions: [
+            { vibe: 'Classic Rock Anthem',  steps: [0, 6, 3, 0] },
+            { vibe: 'Southern / Jam',       steps: [6, 3, 0, 0] },
+            { vibe: 'Upbeat Groove',        steps: [0, 4, 3, 6] }
+          ]
+        },
+        locrian: {
+          name: 'Locrian',
+          shortName: 'Locrian',
+          intervals: [0, 1, 3, 5, 6, 8, 10],
+          degrees: ['R', '♭2', '♭3', '4', '♭5', '♭6', '♭7'],
+          chords: [
+            { numeral: 'i°',   deg: 0, quality: 'dim' },
+            { numeral: 'II',   deg: 1, quality: 'maj' },
+            { numeral: 'iii',  deg: 3, quality: 'min' },
+            { numeral: 'iv',   deg: 5, quality: 'min' },
+            { numeral: 'V',    deg: 6, quality: 'maj' },
+            { numeral: 'VI',   deg: 8, quality: 'maj' },
+            { numeral: 'vii',  deg: 10, quality: 'min' }
+          ],
+          progressions: [
+            { vibe: 'Dark / Dissonant',     steps: [0, 1, 4, 1] },
+            { vibe: 'Heavy Sludge',         steps: [0, 5, 1, 0] },
+            { vibe: 'Tense Resolution',     steps: [0, 3, 1, 0] }
+          ]
+        },
+        minorPent: {
+          name: 'Minor Pentatonic',
+          shortName: 'Min Pent',
+          intervals: [0, 3, 5, 7, 10],
+          degrees: ['R', '♭3', '4', '5', '♭7'],
+          chords: [
+            { numeral: 'i',   deg: 0,  quality: 'min' },
+            { numeral: 'III', deg: 3,  quality: 'maj' },
+            { numeral: 'iv',  deg: 5,  quality: 'min' },
+            { numeral: 'v',   deg: 7,  quality: 'min' },
+            { numeral: 'VII', deg: 10, quality: 'maj' }
+          ],
+          progressions: [
+            { vibe: 'Classic Rock Jam',     steps: [0, 4, 2, 0] },
+            { vibe: 'Bluesy Minor',         steps: [0, 2, 3, 0] },
+            { vibe: 'Open Riff Vamp',       steps: [0, 1, 2, 4] }
+          ]
+        },
+        majorPent: {
+          name: 'Major Pentatonic',
+          shortName: 'Maj Pent',
+          intervals: [0, 2, 4, 7, 9],
+          degrees: ['R', '2', '3', '5', '6'],
+          chords: [
+            { numeral: 'I',  deg: 0, quality: 'maj' },
+            { numeral: 'ii', deg: 2, quality: 'min' },
+            { numeral: 'IV', deg: 5, quality: 'maj' },
+            { numeral: 'V',  deg: 7, quality: 'maj' },
+            { numeral: 'vi', deg: 9, quality: 'min' }
+          ],
+          progressions: [
+            { vibe: 'Country / Classic',    steps: [0, 2, 3, 0] },
+            { vibe: 'Bright Open Strums',   steps: [0, 4, 2, 3] },
+            { vibe: 'Feel-Good Jam',        steps: [0, 1, 2, 3] }
+          ]
+        },
+        blues: {
+          name: 'Blues',
+          shortName: 'Blues',
+          intervals: [0, 3, 5, 6, 7, 10],
+          degrees: ['R', '♭3', '4', '♭5', '5', '♭7'],
+          chords: [
+            { numeral: 'I7',  deg: 0,  quality: '7' },
+            { numeral: 'IV7', deg: 5,  quality: '7' },
+            { numeral: 'V7',  deg: 7,  quality: '7' },
+            { numeral: 'i',   deg: 0,  quality: 'min' },
+            { numeral: 'iv',  deg: 5,  quality: 'min' },
+            { numeral: 'VII', deg: 10, quality: 'maj' }
+          ],
+          progressions: [
+            { vibe: 'Bluesy Shuffle',       steps: [0, 1, 0, 2] },
+            { vibe: 'Quick-Change Blues',   steps: [0, 1, 2, 1] },
+            { vibe: 'Minor Blues Feel',     steps: [3, 4, 3, 2] }
+          ]
+        },
+        harmonicMinor: {
+          name: 'Harmonic Minor',
+          shortName: 'Harm Min',
+          intervals: [0, 2, 3, 5, 7, 8, 11],
+          degrees: ['R', '2', '♭3', '4', '5', '♭6', '7'],
+          chords: [
+            { numeral: 'i',    deg: 0,  quality: 'min' },
+            { numeral: 'ii°',  deg: 2,  quality: 'dim' },
+            { numeral: 'III+', deg: 3,  quality: 'aug' },
+            { numeral: 'iv',   deg: 5,  quality: 'min' },
+            { numeral: 'V',    deg: 7,  quality: 'maj' },
+            { numeral: 'VI',   deg: 8,  quality: 'maj' },
+            { numeral: 'vii°', deg: 11, quality: 'dim' }
+          ],
+          progressions: [
+            { vibe: 'Neoclassical / Yngwie', steps: [0, 3, 4, 0] },
+            { vibe: 'Dark Dramatic',         steps: [0, 5, 3, 4] },
+            { vibe: 'Classical Tension',     steps: [0, 4, 5, 4] }
+          ]
+        }
+      };
+
+      // ==========================================
+      // STATE
+      // ==========================================
+      let selectedKeyPc = 9; // A
+      let selectedScaleKey = 'minor'; // Natural Minor
+      let currentProgIndex = 0;
+      let bpm = 100;
+
+      // Audio / Loop State
+      let audioCtx = null;
+      let isPlayingLoop = false;
+      let loopTimer = null;
+      let loopStep = 0;
+
+      // ==========================================
+      // DOM ELEMENTS
+      // ==========================================
+      const els = {
+        html: document.documentElement,
+        themeToggleBtn: document.getElementById('theme-toggle-btn'),
+        themeIcon: document.getElementById('theme-icon'),
+        randomBtn: document.getElementById('random-btn'),
+        statusLed: document.getElementById('status-led'),
+        currentKeyBadge: document.getElementById('current-key-badge'),
+        keyGrid: document.getElementById('key-grid'),
+        scaleSelect: document.getElementById('scale-select'),
+        notesWell: document.getElementById('notes-well'),
+        chordsHeading: document.getElementById('chords-heading'),
+        chordsGrid: document.getElementById('chords-grid'),
+        progVibe: document.getElementById('prog-vibe'),
+        shuffleProgBtn: document.getElementById('shuffle-prog-btn'),
+        progStepsContainer: document.getElementById('prog-steps-container'),
+        bpmSlider: document.getElementById('bpm-slider'),
+        bpmValue: document.getElementById('bpm-value'),
+        playLoopBtn: document.getElementById('play-loop-btn'),
+        playIcon: document.getElementById('play-icon'),
+        playLabel: document.getElementById('play-label')
+      };
+
+      // ==========================================
+      // THEME MANAGEMENT (SHARED KEY WITH TUNER)
+      // ==========================================
+      function applyTheme(theme) {
+        const next = theme === 'day' ? 'day' : 'night';
+        els.html.setAttribute('data-theme', next);
+        els.themeIcon.textContent = next === 'day' ? '🌙' : '☀️';
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (_) {}
+      }
+
+      function initTheme() {
+        let saved = 'night';
+        try {
+          const s = localStorage.getItem(THEME_KEY);
+          if (s === 'day' || s === 'night') saved = s;
+        } catch (_) {}
+        applyTheme(saved);
+      }
+
+      // Persist last used key/scale/bpm
+      function saveState() {
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify({
+            keyPc: selectedKeyPc,
+            scaleKey: selectedScaleKey,
+            bpm
+          }));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.keyPc === 'number' && parsed.keyPc >= 0 && parsed.keyPc <= 11) {
+            selectedKeyPc = parsed.keyPc;
+          }
+          if (parsed.scaleKey && SCALES[parsed.scaleKey]) {
+            selectedScaleKey = parsed.scaleKey;
+          }
+          if (typeof parsed.bpm === 'number' && parsed.bpm >= 70 && parsed.bpm <= 160) {
+            bpm = parsed.bpm;
+          }
+        } catch (_) {}
+      }
+
+      // ==========================================
+      // WEB AUDIO API GUITAR-LIKE SYNTH
+      // ==========================================
+      function getAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      // Soft plucked single guitar-like note
+      function playPluckedNote(midi, startTimeOffset = 0, duration = 1.6, gainLevel = 0.28) {
+        try {
+          const ctx = getAudioContext();
+          const start = ctx.currentTime + startTimeOffset;
+          const freq = midiToFreq(midi);
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const osc2Gain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+          const gainNode = ctx.createGain();
+
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, start);
+
+          osc2.type = 'sawtooth';
+          osc2.frequency.setValueAtTime(freq, start);
+          osc2Gain.gain.setValueAtTime(0.14, start);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(Math.min(freq * 6, 3600), start);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 380), start + duration * 0.85);
+
+          osc1.connect(filter);
+          osc2.connect(osc2Gain);
+          osc2Gain.connect(filter);
+          filter.connect(gainNode);
+          gainNode.connect(ctx.destination);
+
+          gainNode.gain.setValueAtTime(0.0001, start);
+          gainNode.gain.linearRampToValueAtTime(gainLevel, start + 0.012);
+          gainNode.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+
+          osc1.start(start);
+          osc2.start(start);
+          osc1.stop(start + duration + 0.05);
+          osc2.stop(start + duration + 0.05);
+        } catch (_) {}
+      }
+
+      // Strum a chord with staggered notes
+      function playChordStrum(rootPc, quality, duration = 1.8) {
+        const formula = CHORD_FORMULAS[quality] || CHORD_FORMULAS.maj;
+        // Root placed cleanly in guitar midrange (E2–Eb3)
+        let baseMidi = 48 + rootPc;
+        if (rootPc >= 8) baseMidi -= 12;
+
+        // Add bass root + chord tones
+        const voicing = [baseMidi];
+        formula.intervals.forEach((interval, idx) => {
+          const noteMidi = idx === 0 ? baseMidi + 12 : baseMidi + 12 + interval;
+          voicing.push(noteMidi);
+        });
+
+        voicing.forEach((midi, idx) => {
+          playPluckedNote(midi, idx * 0.028, duration, 0.16);
+        });
+      }
+
+      // ==========================================
+      // RENDER UI
+      // ==========================================
+      function renderKeyGrid() {
+        els.keyGrid.innerHTML = '';
+        KEYS.forEach(k => {
+          const isActive = k.pc === selectedKeyPc;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'btn-3d-emerald h-10 sm:h-11 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center'
+            : 'btn-3d h-10 sm:h-11 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center';
+          btn.textContent = k.short;
+          btn.title = `Key of ${k.label}`;
+
+          btn.addEventListener('click', () => {
+            selectedKeyPc = k.pc;
+            saveState();
+            renderAll();
+            playPluckedNote(60 + selectedKeyPc - (selectedKeyPc >= 7 ? 12 : 0), 0, 1.0, 0.22);
+          });
+
+          els.keyGrid.appendChild(btn);
+        });
+      }
+
+      function renderNotesWell() {
+        const scale = SCALES[selectedScaleKey];
+        els.notesWell.innerHTML = '';
+
+        scale.intervals.forEach((interval, idx) => {
+          const pc = (selectedKeyPc + interval) % 12;
+          const noteName = NOTE_NAMES[pc];
+          const degree = scale.degrees[idx];
+          const isRoot = idx === 0;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isRoot
+            ? 'btn-3d-emerald min-w-[42px] sm:min-w-[46px] h-14 rounded-xl flex flex-col items-center justify-center gap-0.5'
+            : 'btn-3d min-w-[42px] sm:min-w-[46px] h-14 rounded-xl flex flex-col items-center justify-center gap-0.5';
+
+          btn.innerHTML = `
+            <span class="text-[9px] font-bold uppercase ${isRoot ? 'text-emerald-950/75' : 'text-theme-muted'}">${degree}</span>
+            <span class="font-mono-num text-sm sm:text-base font-extrabold leading-none">${noteName}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            const octaveOffset = selectedKeyPc >= 8 ? 48 : 60;
+            const midi = octaveOffset + selectedKeyPc + interval;
+            playPluckedNote(midi, 0, 1.4, 0.28);
+          });
+
+          els.notesWell.appendChild(btn);
+        });
+      }
+
+      function renderChordsGrid() {
+        const scale = SCALES[selectedScaleKey];
+        els.chordsGrid.innerHTML = '';
+        els.chordsHeading.textContent = scale.intervals.length === 7 ? 'Diatonic Chords' : 'Compatible Chords';
+
+        scale.chords.forEach((ch) => {
+          const rootPc = (selectedKeyPc + ch.deg) % 12;
+          const chordName = `${NOTE_NAMES[rootPc]}${CHORD_FORMULAS[ch.quality].suffix}`;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-3d h-16 rounded-2xl flex flex-col items-center justify-center gap-0.5 px-1';
+          btn.innerHTML = `
+            <span class="text-[10px] font-bold text-accent tracking-wide">${ch.numeral}</span>
+            <span class="font-mono-num text-base font-extrabold text-theme-primary leading-none">${chordName}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            playChordStrum(rootPc, ch.quality, 1.8);
+          });
+
+          els.chordsGrid.appendChild(btn);
+        });
+      }
+
+      function renderProgression() {
+        const scale = SCALES[selectedScaleKey];
+        const progs = scale.progressions;
+        if (currentProgIndex >= progs.length) currentProgIndex = 0;
+
+        const prog = progs[currentProgIndex];
+        els.progVibe.textContent = prog.vibe;
+        els.progStepsContainer.innerHTML = '';
+
+        prog.steps.forEach((chordIdx, stepPos) => {
+          const ch = scale.chords[chordIdx] || scale.chords[0];
+          const rootPc = (selectedKeyPc + ch.deg) % 12;
+          const chordName = `${NOTE_NAMES[rootPc]}${CHORD_FORMULAS[ch.quality].suffix}`;
+
+          const div = document.createElement('button');
+          div.type = 'button';
+          div.dataset.stepIndex = String(stepPos);
+          div.className = 'prog-step rounded-2xl py-3 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer';
+          if (isPlayingLoop && loopStep === stepPos) {
+            div.classList.add('active-step');
+          }
+
+          div.innerHTML = `
+            <span class="text-[10px] font-bold text-accent">${ch.numeral}</span>
+            <span class="font-mono-num text-sm sm:text-base font-extrabold text-theme-primary leading-none">${chordName}</span>
+          `;
+
+          div.addEventListener('click', () => {
+            playChordStrum(rootPc, ch.quality, 1.6);
+          });
+
+          els.progStepsContainer.appendChild(div);
+        });
+      }
+
+      function renderAll() {
+        const scale = SCALES[selectedScaleKey];
+        els.scaleSelect.value = selectedScaleKey;
+        els.currentKeyBadge.textContent = `${NOTE_NAMES[selectedKeyPc]} ${scale.shortName}`;
+        els.bpmSlider.value = String(bpm);
+        els.bpmValue.textContent = `${bpm} BPM`;
+
+        renderKeyGrid();
+        renderNotesWell();
+        renderChordsGrid();
+        renderProgression();
+      }
+
+      // ==========================================
+      // JAM LOOP PLAYBACK ENGINE
+      // ==========================================
+      function highlightStep(stepIdx) {
+        const stepEls = els.progStepsContainer.querySelectorAll('.prog-step');
+        stepEls.forEach((el, i) => {
+          el.classList.toggle('active-step', i === stepIdx);
+        });
+      }
+
+      function triggerLoopStep() {
+        const scale = SCALES[selectedScaleKey];
+        const prog = scale.progressions[currentProgIndex] || scale.progressions[0];
+        const chordIdx = prog.steps[loopStep];
+        const ch = scale.chords[chordIdx] || scale.chords[0];
+        const rootPc = (selectedKeyPc + ch.deg) % 12;
+
+        // 1 bar (4 beats) per chord step
+        const barDurationSec = (60 / bpm) * 4;
+        highlightStep(loopStep);
+        playChordStrum(rootPc, ch.quality, Math.min(barDurationSec * 0.95, 2.6));
+
+        loopStep = (loopStep + 1) % prog.steps.length;
+      }
+
+      function startLoop() {
+        if (isPlayingLoop) return;
+        getAudioContext();
+        isPlayingLoop = true;
+        loopStep = 0;
+
+        els.playIcon.textContent = '■';
+        els.playLabel.textContent = 'Stop Loop';
+        els.playLoopBtn.className = 'btn-3d w-full py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide uppercase flex items-center justify-center gap-2';
+        els.statusLed.classList.add('led-active');
+
+        triggerLoopStep();
+        const intervalMs = (60000 / bpm) * 2; // 2 beats per chord for punchy jam feel
+        loopTimer = setInterval(triggerLoopStep, intervalMs);
+      }
+
+      function stopLoop() {
+        isPlayingLoop = false;
+        if (loopTimer) {
+          clearInterval(loopTimer);
+          loopTimer = null;
+        }
+        loopStep = 0;
+        highlightStep(-1);
+
+        els.playIcon.textContent = '▶';
+        els.playLabel.textContent = 'Play Loop';
+        els.playLoopBtn.className = 'btn-3d-emerald w-full py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wide uppercase flex items-center justify-center gap-2';
+        els.statusLed.classList.remove('led-active');
+      }
+
+      function restartLoopInterval() {
+        if (!isPlayingLoop) return;
+        clearInterval(loopTimer);
+        const intervalMs = (60000 / bpm) * 2;
+        loopTimer = setInterval(triggerLoopStep, intervalMs);
+      }
+
+      // ==========================================
+      // EVENT LISTENERS
+      // ==========================================
+      els.themeToggleBtn.addEventListener('click', () => {
+        applyTheme(els.html.getAttribute('data-theme') === 'day' ? 'night' : 'day');
+      });
+
+      els.scaleSelect.addEventListener('change', (e) => {
+        selectedScaleKey = e.target.value;
+        currentProgIndex = 0;
+        saveState();
+        renderAll();
+      });
+
+      els.randomBtn.addEventListener('click', () => {
+        const scaleKeys = Object.keys(SCALES);
+        selectedKeyPc = Math.floor(Math.random() * 12);
+        selectedScaleKey = scaleKeys[Math.floor(Math.random() * scaleKeys.length)];
+        const progs = SCALES[selectedScaleKey].progressions;
+        currentProgIndex = Math.floor(Math.random() * progs.length);
+        saveState();
+        renderAll();
+
+        // Play the root chord to immediately hear the new vibe
+        const firstChord = SCALES[selectedScaleKey].chords[0];
+        if (firstChord) {
+          playChordStrum((selectedKeyPc + firstChord.deg) % 12, firstChord.quality, 1.5);
+        }
+      });
+
+      els.shuffleProgBtn.addEventListener('click', () => {
+        const progs = SCALES[selectedScaleKey].progressions;
+        if (progs.length > 1) {
+          currentProgIndex = (currentProgIndex + 1) % progs.length;
+        }
+        loopStep = 0;
+        renderProgression();
+      });
+
+      els.bpmSlider.addEventListener('input', (e) => {
+        bpm = parseInt(e.target.value, 10) || 100;
+        els.bpmValue.textContent = `${bpm} BPM`;
+        saveState();
+        restartLoopInterval();
+      });
+
+      els.playLoopBtn.addEventListener('click', () => {
+        if (isPlayingLoop) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      });
+
+      // ==========================================
+      // INITIALIZE
+      // ==========================================
+      initTheme();
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
